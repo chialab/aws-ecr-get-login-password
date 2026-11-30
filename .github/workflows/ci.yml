@@ -60,6 +60,7 @@ jobs:
     name: govulncheck
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true # a red job signals an update to do, not a broken build
     permissions:
       contents: read
     steps:
@@ -68,7 +69,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: go.mod # same Go as release.yml builds with
       - run: go tool govulncheck ./...
 
   zizmor:
