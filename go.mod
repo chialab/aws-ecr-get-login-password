@@ -7,7 +7,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.33.1
 	github.com/aws/aws-sdk-go-v2/service/ecr v1.70.1
 	github.com/aws/aws-sdk-go-v2/service/sts v1.47.1
-	golang.org/x/crypto/x509roots/fallback v0.0.0-20261027005312-1da6254a58cf
+	golang.org/x/crypto/x509roots/fallback v0.0.0-20261211175646-6ecee1051c3c
 )
 
 require (
