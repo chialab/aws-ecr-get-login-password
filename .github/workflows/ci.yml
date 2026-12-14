@@ -29,6 +29,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          check-latest: true # latest 1.27.x, not an older one from the runner cache
       - run: go mod verify
       - run: go mod tidy -diff
       - run: go vet ./...
@@ -52,6 +53,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          check-latest: true
       - uses: golangci/golangci-lint-action@v9
         with:
           version: latest
@@ -70,6 +72,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod # same Go as release.yml builds with
+          check-latest: true
       - run: go tool govulncheck ./...
 
   zizmor:
