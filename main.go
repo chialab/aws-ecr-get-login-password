@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 
 	"github.com/chialab/aws-ecr-get-login-password/ecr"
 	// Embedded root CAs, used only when the system has none (e.g. scratch images).
@@ -20,7 +21,17 @@ const (
 	exitUsage   = 2
 )
 
-var version = "dev"
+var version = "dev" // set by GoReleaser via -X
+
+// buildVersion is version, or the module version for builds without -X (e.g. go install).
+func buildVersion() string {
+	info, ok := debug.ReadBuildInfo()
+	if version != "dev" || !ok || info.Main.Version == "" || info.Main.Version == "(devel)" {
+		return version
+	}
+
+	return info.Main.Version
+}
 
 var errUnexpectedArgs = errors.New("unexpected arguments")
 
@@ -74,7 +85,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, getToken 
 	}
 
 	if showVersion {
-		_, _ = fmt.Fprintln(stdout, version)
+		_, _ = fmt.Fprintln(stdout, buildVersion())
 
 		return 0
 	}

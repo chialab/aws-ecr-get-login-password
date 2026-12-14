@@ -30,7 +30,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 3
+      default-days: 7
       exclude: ["ghcr.io/chialab/aws-ecr-get-login-password"] # our own releases, no reason to wait
 
   - package-ecosystem: devcontainers
