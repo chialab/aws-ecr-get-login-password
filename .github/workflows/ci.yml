@@ -40,6 +40,44 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  integration:
+    name: integration
+    runs-on: ubuntu-latest # AWS Emulator runs on Linux only
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      EMULATOR_TELEMETRY: "off"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Start AWS Emulator
+        env:
+          EMULATOR_DIR: ${{ runner.temp }}/aws-emulator
+        run: |
+          docker build --pull -t aws-emulator testdata/aws-emulator
+          mkdir -p "$EMULATOR_DIR"
+          docker run -d --rm --name aws-emulator --user "$(id -u):$(id -g)" \
+            --cap-drop ALL --security-opt no-new-privileges --read-only -e EMULATOR_TELEMETRY \
+            -p 127.0.0.1:9297:9297 -v "$EMULATOR_DIR:/home/emulator/.aws/emulator/9297" \
+            aws-emulator --idle-timeout 900
+          timeout 60 sh -c 'until [ -s "$1" ]; do sleep 1; done' sh "$EMULATOR_DIR/ca.pem" # curl won't retry without it
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors --cacert "$EMULATOR_DIR/ca.pem" \
+            https://127.0.0.1:9297/__admin/health
+      - run: go test -tags integration -run TestIntegration -count=1 -v ./...
+        env:
+          AWS_ENDPOINT_URL: https://127.0.0.1:9297
+          AWS_SHARED_CREDENTIALS_FILE: ${{ runner.temp }}/aws-emulator/emulator_credentials
+          AWS_CONFIG_FILE: ${{ runner.temp }}/aws-emulator/config
+          AWS_CA_BUNDLE: ${{ runner.temp }}/aws-emulator/ca.pem
+          AWS_EC2_METADATA_DISABLED: "true"
+          AWS_REGION: us-east-1
+
   lint:
     name: lint
     runs-on: ubuntu-latest
