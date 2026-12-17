@@ -1,2 +1,5 @@
 # Always LF, also on Windows checkouts (autocrlf breaks `go mod tidy -diff` and gofmt checks).
 * text=auto eol=lf
+
+# Merge `go.sum` automatically - remember to run `go mod tidy` after!
+go.sum merge=union
